@@ -1,0 +1,3 @@
+{
+  "extends": "@doctron/tsconfig/tsconfig.base.json"
+}

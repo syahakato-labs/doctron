@@ -1,0 +1,8 @@
+{
+  "name": "@doctron/tsconfig",
+  "version": "0.0.0",
+  "private": false,
+  "publishConfig": {
+    "access": "public"
+  }
+}
