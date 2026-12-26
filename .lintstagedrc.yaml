@@ -1,0 +1,2 @@
+"(packages|apps)/**/*.{js,jsx,mjs,ts,tsx,mts,mdx}": biome check --write
+"*.{json,md,css,html,scss}": biome format --write
