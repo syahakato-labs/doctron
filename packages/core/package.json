@@ -1,0 +1,11 @@
+{
+  "name": "@doctron/core",
+  "version": "0.1.0",
+  "private": false,
+  "type": "module",
+  "devDependencies": {
+    "@doctron/tsconfig": "workspace:^",
+    "@types/node": "^26.6.12",
+    "typescript": "^6.0.3"
+  }
+}
