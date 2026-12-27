@@ -1,11 +1,32 @@
 {
   "name": "@doctron/core",
   "version": "0.1.0",
+  "description": "Core package of Doctron",
+  "type": "commonjs",
   "private": false,
-  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsdown"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "package.json",
+    "README.md"
+  ],
   "devDependencies": {
     "@doctron/tsconfig": "workspace:^",
+    "@doctron/tsdown-config": "workspace:^",
     "@types/node": "^26.6.12",
+    "tsdown": "^0.23.12",
     "typescript": "^6.0.3"
   }
 }
