@@ -5,6 +5,7 @@ export interface ElectronRunnerOptions {
   electronPath: string;
   mainEntry: string;
   cwd: string;
+  switches?: string[];
   env?: Record<string, string | undefined>;
   args?: string[];
   logger: Logger;
@@ -19,7 +20,7 @@ export interface ElectronRunner {
 }
 
 export const createElectronRunner = (options: ElectronRunnerOptions): ElectronRunner => {
-  const { electronPath, mainEntry, cwd, env, args = [], logger, onExit } = options;
+  const { electronPath, mainEntry, cwd, switches = [], env, args = [], logger, onExit } = options;
 
   let child: ChildProcess | null = null;
   let isRestarting = false;
@@ -86,7 +87,7 @@ export const createElectronRunner = (options: ElectronRunnerOptions): ElectronRu
       message: `Running Electron (${mainEntry})...`,
     });
 
-    const proc = spawn(electronPath, [mainEntry, ...args], {
+    const proc = spawn(electronPath, [...switches, mainEntry, ...args], {
       cwd,
       stdio: ["ignore", "pipe", "pipe"],
       env: { ...process.env, ...env },
@@ -101,7 +102,7 @@ export const createElectronRunner = (options: ElectronRunnerOptions): ElectronRu
         level: "error",
         message: `Failed to run Electron: ${err.message}`,
       });
-      child = null;
+      if (child === proc) child = null;
     });
 
     proc.once("exit", (code, signal) => {
@@ -117,6 +118,20 @@ export const createElectronRunner = (options: ElectronRunnerOptions): ElectronRu
         });
         onExit?.(code, signal);
       }
+    });
+
+    await new Promise<void>((resolve, reject) => {
+      const onSpawn = () => {
+        proc.off("error", onError);
+        resolve();
+      };
+      const onError = (error: Error) => {
+        proc.off("spawn", onSpawn);
+        reject(error);
+      };
+
+      proc.once("spawn", onSpawn);
+      proc.once("error", onError);
     });
   };
 

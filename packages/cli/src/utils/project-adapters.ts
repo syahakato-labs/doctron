@@ -22,6 +22,7 @@ export const createProjectAdapters = (config: NormalizedDoctronConfig, options: 
     ? resolve(outputDir, "preload/index.js")
     : (config.entry.preload.output ?? resolve(outputDir, "preload/index.js"));
   const rendererOutput = !hasOutputDirOverride ? config.entry.renderer.output : undefined;
+  const rendererOutputDir = rendererOutput ? dirname(rendererOutput) : resolve(outputDir, "renderer");
 
   const compiler = createSwcCompiler({
     resolveTargets: () => [
@@ -44,12 +45,12 @@ export const createProjectAdapters = (config: NormalizedDoctronConfig, options: 
     resolveRenderer: () => ({
       entry: config.entry.renderer.input,
       templateHtml: resolve(dirname(config.entry.renderer.input), "index.html"),
-      outDir: rendererOutput ? dirname(rendererOutput) : resolve(outputDir, "renderer"),
+      outDir: rendererOutputDir,
       filename: rendererOutput ? basename(rendererOutput) : undefined,
       port: options.port ?? config.server.port,
       mode,
     }),
   });
 
-  return { compiler, bundler, mainEntry, preloadEntry, outputDir };
+  return { compiler, bundler, mainEntry, preloadEntry, outputDir, rendererOutputDir };
 };
