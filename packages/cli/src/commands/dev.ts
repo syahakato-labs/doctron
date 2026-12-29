@@ -1,16 +1,8 @@
-import { basename, dirname, resolve } from "node:path";
-import { createRspackBundler } from "@doctron/bundler-rspack";
-import { createSwcCompiler } from "@doctron/compiler-swc";
-import {
-  type AdapterContext,
-  createElectronRunner,
-  createLogger,
-  loadConfigFile,
-  normalizeConfig,
-} from "@doctron/core";
+import { createElectronRunner } from "@doctron/core";
 import { Option } from "commander";
-import { createConsoleSink } from "../logger-sink";
 import type { CommandModule } from "../types";
+import { loadProject } from "../utils/project";
+import { createProjectAdapters } from "../utils/project-adapters";
 import { resolveElectronPath } from "../utils/resolve-electron";
 
 interface DevOptions {
@@ -23,73 +15,48 @@ const command: CommandModule = {
   aliases: ["d"],
   options: [new Option("-p, --port <port>", "Renderer dev server port").argParser((val) => Number(val))],
   handler: async (options: DevOptions) => {
-    const cwd = process.cwd();
-    const rawConfig = await loadConfigFile(cwd);
-    if (!rawConfig.configPath) {
-      throw new Error("No doctron.config file found in the current project.");
-    }
-    const config = normalizeConfig(cwd, rawConfig.config, rawConfig.configPath);
+    const { config, logger, context } = await loadProject();
     const port = options.port ?? config.server.port;
     if (!Number.isInteger(port) || port < 1 || port > 65535) {
       throw new Error("Renderer server port must be a valid TCP port (1-65535).");
     }
 
-    const logger = createLogger({ listeners: [createConsoleSink()] });
     const cliLog = logger.child("cli:dev");
-    const electronPath = resolveElectronPath(cwd);
-    const mainEntry = config.entry.main.output ?? resolve(config.outputDir, "main/index.js");
-    const preloadEntry = config.entry.preload.output ?? resolve(config.outputDir, "preload/index.js");
-    const ctx: AdapterContext = { config, logger };
-
-    const compiler = createSwcCompiler({
-      resolveTargets: () => [
-        {
-          target: "main",
-          entry: config.entry.main.input,
-          outFile: mainEntry,
-          mode: "development",
-        },
-        {
-          target: "preload",
-          entry: config.entry.preload.input,
-          outFile: preloadEntry,
-          mode: "development",
-        },
-      ],
+    const electronPath = resolveElectronPath(config.rootDir);
+    const { compiler, bundler, mainEntry } = createProjectAdapters(config, {
+      mode: "development",
+      port,
     });
 
-    const bundler = createRspackBundler({
-      resolveRenderer: () => ({
-        entry: config.entry.renderer.input,
-        templateHtml: resolve(dirname(config.entry.renderer.input), "index.html"),
-        outDir: config.entry.renderer.output
-          ? dirname(config.entry.renderer.output)
-          : resolve(config.outputDir, "renderer"),
-        filename: config.entry.renderer.output ? basename(config.entry.renderer.output) : undefined,
-        port,
-        mode: "development",
-      }),
-    });
-
-    const devServer = await bundler.dev(ctx);
+    const devServer = await bundler.dev(context);
 
     let stopWatch: (() => Promise<void>) | null = null;
+    let shutdownPromise: Promise<void> | undefined;
     let isShuttingDown = false;
+    let runner: ReturnType<typeof createElectronRunner> | undefined;
 
-    const shutdown = async () => {
-      if (isShuttingDown) return;
+    const shutdown = () => {
+      if (shutdownPromise) return shutdownPromise;
       isShuttingDown = true;
-      cliLog.info("Menghentikan Doctron dev...");
-
-      await stopWatch?.();
-      await runner.stop();
-      await devServer.close();
+      shutdownPromise = (async () => {
+        cliLog.info("Menghentikan Doctron dev...");
+        try {
+          await stopWatch?.();
+        } finally {
+          try {
+            await runner?.stop();
+          } finally {
+            await devServer.close();
+          }
+        }
+      })();
+      return shutdownPromise;
     };
 
-    const runner = createElectronRunner({
+    runner = createElectronRunner({
       electronPath,
       mainEntry,
-      cwd,
+      cwd: config.rootDir,
       env: { DOCTRON_RENDERER_URL: devServer.url },
       logger,
       onExit: (code, signal) => {
@@ -98,15 +65,24 @@ const command: CommandModule = {
       },
     });
 
-    stopWatch = await compiler.watch(ctx, (target) => {
-      cliLog.info(`${target} berubah, merestart Electron...`);
-      void runner.restart();
-    });
+    try {
+      stopWatch = await compiler.watch(context, (target) => {
+        cliLog.info(`${target} berubah, merestart Electron...`);
+        void runner?.restart().catch((error: unknown) => {
+          cliLog.error("Gagal merestart Electron.", {
+            error: error instanceof Error ? error.message : String(error),
+          });
+        });
+      });
 
-    await runner.start();
+      await runner.start();
 
-    process.once("SIGINT", () => void shutdown());
-    process.once("SIGTERM", () => void shutdown());
+      process.once("SIGINT", () => void shutdown());
+      process.once("SIGTERM", () => void shutdown());
+    } catch (error) {
+      await shutdown();
+      throw error;
+    }
   },
 };
 
