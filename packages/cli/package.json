@@ -7,6 +7,12 @@
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
+  "license": "MIT",
+  "author": "Syahril Akbar Atthoriq <syahrilakbaraa@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/syahakato-labs/doctron.git"
+  },
   "bin": {
     "doctron": "dist/bin.js"
   },
