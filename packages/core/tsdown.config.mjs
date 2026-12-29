@@ -4,6 +4,7 @@ import { mergeConfig as merge } from "tsdown";
 const config = merge(base, {
   entry: {
     index: "src/index.ts",
+    "config/index": "src/config/index.ts",
   },
   platform: "node",
   format: ["cjs", "esm"],

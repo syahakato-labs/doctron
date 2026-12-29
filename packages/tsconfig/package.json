@@ -2,6 +2,13 @@
   "name": "@doctron/tsconfig",
   "version": "0.0.0",
   "private": false,
+  "files": [
+    "tsconfig.base.json",
+    "package.json"
+  ],
+  "exports": {
+    "./tsconfig.base.json": "./tsconfig.base.json"
+  },
   "publishConfig": {
     "access": "public"
   }
