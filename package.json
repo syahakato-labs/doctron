@@ -6,6 +6,8 @@
     "build": "turbo run build",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:integration": "pnpm build && vitest run --config tests/vitest.integration.config.mts",
+    "test:all": "pnpm test && pnpm test:integration",
     "lint": "biome check",
     "format": "biome format --write",
     "prepare": "husky"
