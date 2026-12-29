@@ -1,7 +1,7 @@
 {
   "name": "@doctron/core",
   "version": "0.1.0",
-  "description": "Core package of Doctron",
+  "description": "The core package of Doctron",
   "type": "commonjs",
   "private": false,
   "main": "./dist/index.js",
@@ -15,6 +15,11 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.mjs",
       "require": "./dist/index.js"
+    },
+    "./config": {
+      "types": "./dist/config/index.d.ts",
+      "import": "./dist/config/index.mjs",
+      "require": "./dist/config/index.js"
     }
   },
   "files": [
@@ -28,5 +33,8 @@
     "@types/node": "^26.6.12",
     "tsdown": "^0.23.12",
     "typescript": "^6.0.3"
+  },
+  "engines": {
+    "node": ">=22.18.0"
   }
 }
