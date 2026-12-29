@@ -15,8 +15,10 @@
       "!!**/.next",
       "!!**/coverage",
       "!!**/.vercel",
+      "!!**/.cache",
       "!!**/build",
-      "!!**/dist"
+      "!!**/dist",
+      "!!**/test-results"
     ]
   },
   "formatter": {
@@ -35,6 +37,20 @@
       "jsxQuoteStyle": "double",
       "semicolons": "always",
       "trailingCommas": "es5"
+    }
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended"
+    }
+  },
+  "assist": {
+    "enabled": true,
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
     }
   }
 }
