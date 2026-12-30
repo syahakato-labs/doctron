@@ -1,11 +1,14 @@
 {
   "name": "@doctron/compiler-swc",
-  "version": "0.2.0-canary.0",
+  "version": "0.1.0-canary.0",
   "type": "commonjs",
   "private": false,
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "tsdown"
   },

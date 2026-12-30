@@ -1,7 +1,7 @@
 {
   "name": "@doctron/tsconfig",
   "version": "0.0.0",
-  "private": false,
+  "private": true,
   "files": [
     "tsconfig.base.json",
     "package.json"

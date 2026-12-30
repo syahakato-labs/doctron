@@ -1,6 +1,6 @@
 # @doctron/core
 
-## 0.2.0-canary.0
+## 0.1.0-canary.0
 
 ### Minor Changes
 
