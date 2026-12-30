@@ -28,7 +28,8 @@
   },
   "files": [
     "dist",
-    "package.json"
+    "package.json",
+    "README.md"
   ],
   "dependencies": {
     "@doctron/bundler-rspack": "workspace:*",
