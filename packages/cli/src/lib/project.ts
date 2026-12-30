@@ -1,5 +1,5 @@
 import { type AdapterContext, createLogger, loadConfigFile, normalizeConfig } from "@doctron/core";
-import { createConsoleSink } from "../logger-sink";
+import { createConsoleSink } from "../utils/console-sink";
 
 export const loadProject = async (rootDir = process.cwd()) => {
   const loaded = await loadConfigFile(rootDir);

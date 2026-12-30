@@ -1,7 +1,7 @@
 import { Option } from "commander";
+import { loadProject } from "../lib/project";
+import { createProjectAdapters } from "../lib/project-adapters";
 import type { CommandModule } from "../types";
-import { loadProject } from "../utils/project";
-import { createProjectAdapters } from "../utils/project-adapters";
 
 interface BuildOptions {
   outDir?: string;

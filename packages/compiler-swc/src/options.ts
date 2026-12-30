@@ -11,7 +11,7 @@ export interface SwcTargetOptions {
   mode: "development" | "production";
 }
 
-export const createSwcOptions = (ctx: AdapterContext, targetOpts: SwcTargetOptions): SwcOptions => {
+export const createSwcOptions = (_ctx: AdapterContext, targetOpts: SwcTargetOptions): SwcOptions => {
   const isDev = targetOpts.mode === "development";
   const sourceExtension = extname(targetOpts.entry);
 

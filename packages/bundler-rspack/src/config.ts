@@ -11,7 +11,7 @@ export interface RspackRendererOptions {
   mode: "development" | "production";
 }
 
-export const createRspackConfig = (_ctx: AdapterContext, opts: RspackRendererOptions): Configuration => {
+export const createRspackConfig = (ctx: AdapterContext, opts: RspackRendererOptions): Configuration => {
   const isDev = opts.mode === "development";
 
   return {
@@ -59,7 +59,7 @@ export const createRspackConfig = (_ctx: AdapterContext, opts: RspackRendererOpt
     ],
     devServer: {
       port: opts.port,
-      host: _ctx.config.server.host,
+      host: ctx.config.server.host,
       hot: true,
     },
   };
