@@ -2,6 +2,7 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { isPackageEsm } from "../utils/is-esm-package";
 import type { DoctronConfig, LoadConfigOptions, LoadedDoctronConfig } from "./types";
 
 export const CONFIG_FILE_NAME = "doctron.config" as const;
@@ -20,26 +21,6 @@ export const getConfigFile = (dir: string, extensions: readonly string[] = CONFI
   return null;
 };
 
-const isPackageEsm = (dir: string): boolean => {
-  const packageJsonPath = path.resolve(dir, "package.json");
-  if (!fs.existsSync(packageJsonPath)) {
-    return false;
-  }
-
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(fs.readFileSync(packageJsonPath, "utf-8"));
-  } catch (err) {
-    throw new Error(`Failed to parse package.json at ${packageJsonPath}`, { cause: err });
-  }
-
-  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
-    throw new Error(`Invalid package.json structure at ${packageJsonPath}`);
-  }
-
-  return (parsed as { type?: unknown }).type === "module";
-};
-
 const unwrapModuleDefault = (mod: unknown, filePath: string): DoctronConfig => {
   const candidate =
     typeof mod === "object" && mod !== null && "default" in mod ? (mod as { default: unknown }).default : mod;
@@ -56,6 +37,7 @@ const importEsmWithBust = async (filePath: string, cacheBust?: number): Promise<
   if (cacheBust !== undefined) {
     url.searchParams.set("t", String(cacheBust));
   }
+
   return import(url.href);
 };
 

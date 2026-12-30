@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createLogger } from "./create-logger";
+import { createLogger } from "../src/logger/create-logger";
 
 describe("createLogger", () => {
   it("adds child scope and a deterministic timestamp to events", () => {
