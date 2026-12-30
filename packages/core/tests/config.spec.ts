@@ -34,7 +34,11 @@ describe("normalizeConfig", () => {
       entry: {
         main: { input: "/project/src/main.ts" },
         preload: { input: "/project/src/preload.ts", output: "/project/build/preload.js" },
-        renderer: { input: "/project/src/renderer.ts" },
+        renderer: {
+          index: {
+            input: "/project/src/renderer.ts",
+          },
+        },
       },
       server: { host: "127.0.0.1", port: 3000 },
     });
@@ -61,7 +65,7 @@ describe("normalizeConfig", () => {
     });
 
     expect(config.entry.renderer).toEqual({
-      main: {
+      index: {
         input: "/project/src/renderer.ts",
         template: "/project/src/index.html",
       },
