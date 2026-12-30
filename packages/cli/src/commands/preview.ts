@@ -1,10 +1,10 @@
 import path from "node:path";
 import { createElectronRunner } from "@doctron/core";
 import { Option } from "commander";
+import { loadProject } from "../lib/project";
+import { createProjectAdapters } from "../lib/project-adapters";
 import type { CommandModule } from "../types";
-import { isWsl } from "../utils/env";
-import { loadProject } from "../utils/project";
-import { createProjectAdapters } from "../utils/project-adapters";
+import { isWsl } from "../utils/is-wsl";
 import { resolveElectronPath } from "../utils/resolve-electron";
 
 interface PreviewOptions {

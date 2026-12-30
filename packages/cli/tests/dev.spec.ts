@@ -10,18 +10,29 @@ const mocks = vi.hoisted(() => ({
   stopWatch: vi.fn(),
   closeDevServer: vi.fn(),
   stopElectron: vi.fn(),
+  loadConfigFile: vi.fn(),
+  isWsl: false,
 }));
 
-vi.mock("@doctron/core", () => ({ createElectronRunner: mocks.createElectronRunner }));
-vi.mock("../src/utils/project", () => ({ loadProject: mocks.loadProject }));
-vi.mock("../src/utils/project-adapters", () => ({ createProjectAdapters: mocks.createProjectAdapters }));
+vi.mock("@doctron/core", () => ({
+  createElectronRunner: mocks.createElectronRunner,
+  loadConfigFile: mocks.loadConfigFile,
+}));
+vi.mock("../src/lib/project", () => ({ loadProject: mocks.loadProject }));
+vi.mock("../src/lib/project-adapters", () => ({ createProjectAdapters: mocks.createProjectAdapters }));
 vi.mock("../src/utils/resolve-electron", () => ({ resolveElectronPath: mocks.resolveElectronPath }));
+vi.mock("../src/utils/is-wsl", () => ({
+  get isWsl() {
+    return mocks.isWsl;
+  },
+}));
 
 import command from "../src/commands/dev";
 
 describe("dev command startup cleanup", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.isWsl = false;
 
     const logger = {
       child: vi.fn(() => ({ info: vi.fn(), error: vi.fn() })),
@@ -65,5 +76,27 @@ describe("dev command startup cleanup", () => {
     expect(mocks.stopWatch).toHaveBeenCalledOnce();
     expect(mocks.stopElectron).toHaveBeenCalledOnce();
     expect(mocks.closeDevServer).toHaveBeenCalledOnce();
+  });
+
+  it("passes --no-sandbox as an Electron switch when requested", async () => {
+    await expect(command.handler({ sandbox: false })).rejects.toThrow("Electron startup failed");
+
+    expect(mocks.createElectronRunner).toHaveBeenCalledWith(
+      expect.objectContaining({
+        switches: ["--no-sandbox"],
+        env: expect.objectContaining({
+          NODE_ENV: "development",
+          DOCTRON_RENDERER_URL: "http://127.0.0.1:3000",
+        }),
+      })
+    );
+  });
+
+  it("passes --no-sandbox automatically in WSL", async () => {
+    mocks.isWsl = true;
+
+    await expect(command.handler({})).rejects.toThrow("Electron startup failed");
+
+    expect(mocks.createElectronRunner).toHaveBeenCalledWith(expect.objectContaining({ switches: ["--no-sandbox"] }));
   });
 });

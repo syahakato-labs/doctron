@@ -1,9 +1,9 @@
 import { createElectronRunner } from "@doctron/core";
 import { Option } from "commander";
+import { loadProject } from "../lib/project";
+import { createProjectAdapters } from "../lib/project-adapters";
 import type { CommandModule } from "../types";
-import { isWsl } from "../utils/env";
-import { loadProject } from "../utils/project";
-import { createProjectAdapters } from "../utils/project-adapters";
+import { isWsl } from "../utils/is-wsl";
 import { resolveElectronPath } from "../utils/resolve-electron";
 
 interface DevOptions {
@@ -44,7 +44,7 @@ const command: CommandModule = {
       if (shutdownPromise) return shutdownPromise;
       isShuttingDown = true;
       shutdownPromise = (async () => {
-        log.info("Menghentikan Doctron dev...");
+        log.info("Stopping doctron dev...");
         try {
           await stopWatch?.();
         } finally {
@@ -76,9 +76,9 @@ const command: CommandModule = {
 
     try {
       stopWatch = await compiler.watch(context, (target) => {
-        log.info(`${target} berubah, merestart Electron...`);
+        log.info(`${target} changed, restart Electron...`);
         void runner?.restart().catch((error: unknown) => {
-          log.error("Gagal merestart Electron.", {
+          log.error("Failed to restart Electron.", {
             error: error instanceof Error ? error.message : String(error),
           });
         });
