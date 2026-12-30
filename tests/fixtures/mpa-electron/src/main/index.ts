@@ -1,0 +1,1 @@
+console.log("FIXTURE_MPA_MAIN_EXECUTED");

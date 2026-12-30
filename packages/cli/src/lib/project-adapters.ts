@@ -1,4 +1,4 @@
-import { basename, dirname, resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 import { createRspackBundler } from "@doctron/bundler-rspack";
 import { createSwcCompiler } from "@doctron/compiler-swc";
 import type { NormalizedDoctronConfig } from "@doctron/core";
@@ -21,8 +21,10 @@ export const createProjectAdapters = (config: NormalizedDoctronConfig, options: 
   const preloadEntry = hasOutputDirOverride
     ? resolve(outputDir, "preload/index.js")
     : (config.entry.preload.output ?? resolve(outputDir, "preload/index.js"));
-  const rendererOutput = !hasOutputDirOverride ? config.entry.renderer.output : undefined;
-  const rendererOutputDir = rendererOutput ? dirname(rendererOutput) : resolve(outputDir, "renderer");
+  const rendererEntries = Object.entries(config.entry.renderer);
+  const firstRenderer = rendererEntries[0]?.[1];
+  const rendererOutputDir =
+    !hasOutputDirOverride && firstRenderer?.output ? dirname(firstRenderer.output) : resolve(outputDir, "renderer");
 
   const compiler = createSwcCompiler({
     resolveTargets: () => [
@@ -42,15 +44,24 @@ export const createProjectAdapters = (config: NormalizedDoctronConfig, options: 
   });
 
   const bundler = createRspackBundler({
-    resolveRenderer: () => ({
-      entry: config.entry.renderer.input,
-      templateHtml: resolve(dirname(config.entry.renderer.input), "index.html"),
-      outDir: rendererOutputDir,
-      filename: rendererOutput ? basename(rendererOutput) : undefined,
-      port: options.port ?? config.server.port,
-      mode,
-    }),
+    resolveRenderer: () =>
+      rendererEntries.map(([name, renderer]) => ({
+        name,
+        entry: renderer.input,
+        template: renderer.template ?? resolve(dirname(renderer.input), "index.html"),
+        outDir: rendererOutputDir,
+        output: !hasOutputDirOverride ? renderer.output : undefined,
+        port: options.port ?? config.server.port,
+        mode,
+      })),
   });
 
-  return { compiler, bundler, mainEntry, preloadEntry, outputDir, rendererOutputDir };
+  const rendererFiles = Object.fromEntries(
+    rendererEntries.map(([name]) => [
+      name,
+      resolve(rendererOutputDir, name === "index" ? "index.html" : `${name}.html`),
+    ])
+  );
+
+  return { compiler, bundler, mainEntry, preloadEntry, outputDir, rendererOutputDir, rendererFiles };
 };

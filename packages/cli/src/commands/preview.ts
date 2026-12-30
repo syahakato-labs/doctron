@@ -1,4 +1,3 @@
-import path from "node:path";
 import { createElectronRunner } from "@doctron/core";
 import { Option } from "commander";
 import { loadProject } from "../lib/project";
@@ -25,12 +24,13 @@ const command: CommandModule = {
     const log = logger.child("cli:preview");
 
     const electronPath = resolveElectronPath(config.rootDir);
-    const { mainEntry, outputDir, rendererOutputDir } = createProjectAdapters(config, {
+    const { mainEntry, outputDir, rendererFiles } = createProjectAdapters(config, {
       mode: "production",
       outputDir: options.outDir,
     });
 
-    const rendererIndex = path.resolve(rendererOutputDir, "index.html");
+    const rendererIndex = rendererFiles.index ?? Object.values(rendererFiles)[0];
+    if (!rendererIndex) throw new Error("Doctron config must define at least one renderer entry.");
 
     let isShuttingDown = false;
     let shutdownPromise: Promise<void> | undefined;
@@ -48,6 +48,7 @@ const command: CommandModule = {
       env: {
         NODE_ENV: "production",
         DOCTRON_RENDERER_FILE: rendererIndex,
+        DOCTRON_RENDERER_FILES: JSON.stringify(rendererFiles),
       },
       logger,
       onExit: (code, signal) => {

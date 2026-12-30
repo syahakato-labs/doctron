@@ -28,10 +28,12 @@ const command: CommandModule = {
 
     const log = logger.child("cli:dev");
     const electronPath = resolveElectronPath(config.rootDir);
-    const { compiler, bundler, mainEntry } = createProjectAdapters(config, {
+    const { compiler, bundler, mainEntry, rendererFiles } = createProjectAdapters(config, {
       mode: "development",
       port,
     });
+    const rendererNames = Object.keys(rendererFiles);
+    const defaultRendererName = rendererNames.includes("index") ? "index" : rendererNames[0];
 
     const devServer = await bundler.dev(context);
 
@@ -65,7 +67,12 @@ const command: CommandModule = {
       switches: options.sandbox === false || isWsl ? ["--no-sandbox"] : [],
       env: {
         NODE_ENV: "development",
-        DOCTRON_RENDERER_URL: devServer.url,
+        DOCTRON_RENDERER_URL: `${devServer.url}${defaultRendererName && defaultRendererName !== "index" ? `/${defaultRendererName}.html` : "/"}`,
+        DOCTRON_RENDERER_URLS: JSON.stringify(
+          Object.fromEntries(
+            rendererNames.map((name) => [name, `${devServer.url}${name === "index" ? "/" : `/${name}.html`}`])
+          )
+        ),
       },
       logger,
       onExit: (code, signal) => {

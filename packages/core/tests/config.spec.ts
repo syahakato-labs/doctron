@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { loadConfigFile } from "../src/config/load-config";
-import { normalizeConfig } from "../src/config/normalize";
+import { normalizeConfig } from "../src/config/normalizer/normalize-config";
 
 const temporaryDirectories: string[] = [];
 
@@ -34,7 +34,11 @@ describe("normalizeConfig", () => {
       entry: {
         main: { input: "/project/src/main.ts" },
         preload: { input: "/project/src/preload.ts", output: "/project/build/preload.js" },
-        renderer: { input: "/project/src/renderer.ts" },
+        renderer: {
+          index: {
+            input: "/project/src/renderer.ts",
+          },
+        },
       },
       server: { host: "127.0.0.1", port: 3000 },
     });
@@ -48,6 +52,58 @@ describe("normalizeConfig", () => {
         server: { port: 70000 },
       })
     ).toThrow('"server.port" must be a valid TCP port');
+  });
+
+  it("normalizes the single renderer entry to the default main page", () => {
+    const config = normalizeConfig("/project", {
+      entry: {
+        main: "src/main.ts",
+        preload: "src/preload.ts",
+        renderer: { input: "src/renderer.ts", template: "src/index.html" },
+      },
+      output: "build",
+    });
+
+    expect(config.entry.renderer).toEqual({
+      index: {
+        input: "/project/src/renderer.ts",
+        template: "/project/src/index.html",
+      },
+    });
+  });
+
+  it("normalizes named renderer entries for a multi-page app", () => {
+    const config = normalizeConfig("/project", {
+      entry: {
+        main: "src/main.ts",
+        preload: "src/preload.ts",
+        renderer: {
+          home: { input: "src/home/main.ts", template: "src/home/index.html" },
+          settings: { input: "src/settings/main.ts", output: "build/settings.html" },
+        },
+      },
+      output: "build",
+    });
+
+    expect(config.entry.renderer).toEqual({
+      home: {
+        input: "/project/src/home/main.ts",
+        template: "/project/src/home/index.html",
+      },
+      settings: {
+        input: "/project/src/settings/main.ts",
+        output: "/project/build/settings.html",
+      },
+    });
+  });
+
+  it("rejects an empty multi-page renderer map", () => {
+    expect(() =>
+      normalizeConfig("/project", {
+        entry: { main: "main.ts", preload: "preload.ts", renderer: {} },
+        output: "build",
+      })
+    ).toThrow('"entry.renderer" must contain at least one named entry');
   });
 });
 

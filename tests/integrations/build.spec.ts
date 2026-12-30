@@ -67,7 +67,7 @@ describe("workspace package build outputs", () => {
       const rendererDir = path.join(projectDir, "release/renderer");
       const rendererFiles = await readdir(rendererDir);
       expect(rendererFiles).toContain("index.html");
-      expect(rendererFiles.some((file) => /^renderer\..+\.js$/.test(file))).toBe(true);
+      expect(rendererFiles.some((file) => /^index\..+\.js$/.test(file))).toBe(true);
       expect(existsSync(path.join(projectDir, "build"))).toBe(false);
     } finally {
       await rm(tempRoot, { recursive: true, force: true });

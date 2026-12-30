@@ -1,20 +1,14 @@
 import path from "node:path";
-import type { BaseEntry, DoctronConfig, NormalizedDoctronConfig, NormalizedEntry } from "./types.js";
+import type { BaseConfigEntry, DoctronConfig, NormalizedDoctronConfig, NormalizedEntry } from "../types";
+import { assertNonEmptyString } from "../validation";
+import { normalizeRendererConfig } from "./normalize-renderer-config";
 
 const DEFAULT_SERVER_PORT = 3000;
 const DEFAULT_SERVER_HOST = "127.0.0.1";
 
-const assertNonEmptyString = (value: unknown, field: string, configPath?: string): string => {
-  if (typeof value !== "string" || value.trim().length === 0) {
-    const suffix = configPath ? ` (${configPath})` : "";
-    throw new Error(`Invalid config: "${field}" must be a non-empty string${suffix}.`);
-  }
-  return value.trim();
-};
-
 export const normalizeEntry = (
   rootDir: string,
-  entry: string | BaseEntry,
+  entry: string | BaseConfigEntry,
   field: string,
   configPath?: string
 ): NormalizedEntry => {
@@ -54,6 +48,7 @@ export const normalizeConfig = (dir: string, config: DoctronConfig, configPath?:
   }
 
   const rawPort = config.server?.port ?? DEFAULT_SERVER_PORT;
+
   if (!Number.isInteger(rawPort) || rawPort <= 0 || rawPort > 65535) {
     throw new Error(`Invalid config: "server.port" must be a valid TCP port (1-65535).`);
   }
@@ -66,7 +61,7 @@ export const normalizeConfig = (dir: string, config: DoctronConfig, configPath?:
     entry: {
       main: normalizeEntry(rootDir, config.entry.main, "entry.main", configPath),
       preload: normalizeEntry(rootDir, config.entry.preload, "entry.preload", configPath),
-      renderer: normalizeEntry(rootDir, config.entry.renderer, "entry.renderer", configPath),
+      renderer: normalizeRendererConfig(rootDir, config.entry.renderer, configPath),
     },
     server: {
       port: rawPort,

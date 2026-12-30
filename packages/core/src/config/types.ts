@@ -1,15 +1,19 @@
-export interface BaseEntry {
+export interface BaseConfigEntry {
   input: string;
   output?: string;
 }
 
-export interface ConfigEntry {
-  main: string | BaseEntry;
-  preload: string | BaseEntry;
-  renderer: string | BaseEntry;
+export interface RendererEntry extends BaseConfigEntry {
+  template?: string;
 }
 
-export interface ConfigServer {
+export interface ConfigEntry {
+  main: string | BaseConfigEntry;
+  preload: string | BaseConfigEntry;
+  renderer: string | RendererEntry | Record<string, RendererEntry>;
+}
+
+export interface ServerConfig {
   port?: number;
   host?: string;
 }
@@ -17,12 +21,18 @@ export interface ConfigServer {
 export interface DoctronConfig {
   entry: ConfigEntry;
   output: string;
-  server?: ConfigServer;
+  server?: ServerConfig;
 }
 
 export interface NormalizedEntry {
   input: string;
   output?: string;
+}
+
+export interface NormalizedRendererEntry {
+  input: string;
+  output?: string;
+  template?: string;
 }
 
 export interface NormalizedDoctronConfig {
@@ -31,7 +41,7 @@ export interface NormalizedDoctronConfig {
   entry: {
     main: NormalizedEntry;
     preload: NormalizedEntry;
-    renderer: NormalizedEntry;
+    renderer: Record<string, NormalizedRendererEntry>;
   };
   server: {
     port: number;

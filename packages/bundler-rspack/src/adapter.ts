@@ -4,7 +4,7 @@ import { createRspackConfig, type RspackRendererOptions } from "./config.js";
 import { startRspackDevServer } from "./dev-server.js";
 
 export interface CreateRspackBundlerOptions {
-  resolveRenderer: (ctx: AdapterContext) => RspackRendererOptions;
+  resolveRenderer: (ctx: AdapterContext) => RspackRendererOptions | ReadonlyArray<RspackRendererOptions>;
 }
 
 export const createRspackBundler = (options: CreateRspackBundlerOptions): BundlerAdapter => ({
