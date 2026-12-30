@@ -1,6 +1,6 @@
 {
   "name": "@doctron/cli",
-  "version": "0.1.0",
+  "version": "0.2.0-canary.0",
   "description": "Doctron CLI. Modular CLI platform and lifecycle orchestrator for Electron development.",
   "type": "commonjs",
   "private": false,
