@@ -2,6 +2,7 @@ import path from "node:path";
 import { createElectronRunner } from "@doctron/core";
 import { Option } from "commander";
 import type { CommandModule } from "../types";
+import { isWsl } from "../utils/env";
 import { loadProject } from "../utils/project";
 import { createProjectAdapters } from "../utils/project-adapters";
 import { resolveElectronPath } from "../utils/resolve-electron";
@@ -30,7 +31,6 @@ const command: CommandModule = {
     });
 
     const rendererIndex = path.resolve(rendererOutputDir, "index.html");
-    const isWsl = process.platform === "linux" && Boolean(process.env.WSL_DISTRO_NAME || process.env.WSL_INTEROP);
 
     let isShuttingDown = false;
     let shutdownPromise: Promise<void> | undefined;
