@@ -44,7 +44,10 @@ describe("preview command", () => {
     mocks.createProjectAdapters.mockReturnValue({
       mainEntry: "/fixture/build/main/index.js",
       outputDir: "/fixture/build",
-      rendererOutputDir: "/fixture/custom-renderer",
+      rendererFiles: {
+        index: "/fixture/custom-renderer/index.html",
+        settings: "/fixture/custom-renderer/settings.html",
+      },
     });
     mocks.createElectronRunner.mockImplementation((options: PreviewRunnerOptions) => ({
       start: vi.fn(async () => options.onExit?.(2, null)),
@@ -62,6 +65,12 @@ describe("preview command", () => {
       expect(runnerOptions.switches).toEqual(["--no-sandbox"]);
       expect(runnerOptions.env?.NODE_ENV).toBe("production");
       expect(runnerOptions.env?.DOCTRON_RENDERER_FILE).toBe("/fixture/custom-renderer/index.html");
+      expect(runnerOptions.env?.DOCTRON_RENDERER_FILES).toBe(
+        JSON.stringify({
+          index: "/fixture/custom-renderer/index.html",
+          settings: "/fixture/custom-renderer/settings.html",
+        })
+      );
       expect(process.exitCode).toBe(2);
     } finally {
       process.exitCode = originalExitCode;

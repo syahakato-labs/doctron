@@ -62,6 +62,7 @@ describe("dev command startup cleanup", () => {
       compiler: { watch: mocks.compilerWatch },
       bundler: { dev: mocks.bundlerDev },
       mainEntry: "/fixture/build/main/index.js",
+      rendererFiles: { index: "/fixture/build/renderer/index.html", settings: "/fixture/build/renderer/settings.html" },
     });
     mocks.createElectronRunner.mockReturnValue({
       start: vi.fn().mockRejectedValue(new Error("Electron startup failed")),
@@ -86,7 +87,11 @@ describe("dev command startup cleanup", () => {
         switches: ["--no-sandbox"],
         env: expect.objectContaining({
           NODE_ENV: "development",
-          DOCTRON_RENDERER_URL: "http://127.0.0.1:3000",
+          DOCTRON_RENDERER_URL: "http://127.0.0.1:3000/",
+          DOCTRON_RENDERER_URLS: JSON.stringify({
+            index: "http://127.0.0.1:3000/",
+            settings: "http://127.0.0.1:3000/settings.html",
+          }),
         }),
       })
     );
