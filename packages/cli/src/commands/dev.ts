@@ -1,19 +1,24 @@
 import { createElectronRunner } from "@doctron/core";
 import { Option } from "commander";
 import type { CommandModule } from "../types";
+import { isWsl } from "../utils/env";
 import { loadProject } from "../utils/project";
 import { createProjectAdapters } from "../utils/project-adapters";
 import { resolveElectronPath } from "../utils/resolve-electron";
 
 interface DevOptions {
   port?: number;
+  sandbox?: boolean;
 }
 
 const command: CommandModule = {
   name: "dev",
   description: "Start Electron app in development mode",
   aliases: ["d"],
-  options: [new Option("-p, --port <port>", "Renderer dev server port").argParser((val) => Number(val))],
+  options: [
+    new Option("-p, --port <port>", "Renderer dev server port").argParser((val) => Number(val)),
+    new Option("--no-sandbox", "Pass --no-sandbox to Electron (useful in WSL/CI)"),
+  ],
   handler: async (options: DevOptions) => {
     const { config, logger, context } = await loadProject();
     const port = options.port ?? config.server.port;
@@ -21,7 +26,7 @@ const command: CommandModule = {
       throw new Error("Renderer server port must be a valid TCP port (1-65535).");
     }
 
-    const cliLog = logger.child("cli:dev");
+    const log = logger.child("cli:dev");
     const electronPath = resolveElectronPath(config.rootDir);
     const { compiler, bundler, mainEntry } = createProjectAdapters(config, {
       mode: "development",
@@ -39,7 +44,7 @@ const command: CommandModule = {
       if (shutdownPromise) return shutdownPromise;
       isShuttingDown = true;
       shutdownPromise = (async () => {
-        cliLog.info("Menghentikan Doctron dev...");
+        log.info("Menghentikan Doctron dev...");
         try {
           await stopWatch?.();
         } finally {
@@ -57,7 +62,11 @@ const command: CommandModule = {
       electronPath,
       mainEntry,
       cwd: config.rootDir,
-      env: { DOCTRON_RENDERER_URL: devServer.url },
+      switches: options.sandbox === false || isWsl ? ["--no-sandbox"] : [],
+      env: {
+        NODE_ENV: "development",
+        DOCTRON_RENDERER_URL: devServer.url,
+      },
       logger,
       onExit: (code, signal) => {
         process.exitCode = code ?? (signal ? 1 : 0);
@@ -67,9 +76,9 @@ const command: CommandModule = {
 
     try {
       stopWatch = await compiler.watch(context, (target) => {
-        cliLog.info(`${target} berubah, merestart Electron...`);
+        log.info(`${target} berubah, merestart Electron...`);
         void runner?.restart().catch((error: unknown) => {
-          cliLog.error("Gagal merestart Electron.", {
+          log.error("Gagal merestart Electron.", {
             error: error instanceof Error ? error.message : String(error),
           });
         });
