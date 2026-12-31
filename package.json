@@ -4,13 +4,15 @@
   "private": true,
   "scripts": {
     "build": "turbo run build",
+    "dev": "turbo run dev",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:integration": "pnpm build && vitest run --config tests/vitest.integration.config.mts",
     "test:all": "pnpm test && pnpm test:integration",
     "lint": "biome check",
     "format": "biome format --write",
-    "prepare": "husky"
+    "prepare": "husky",
+    "check-types": "turbo run check-types"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.12",
