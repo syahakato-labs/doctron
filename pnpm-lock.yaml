@@ -19,7 +19,7 @@ importers:
         version: 3.2.0
       '@doctron/tsconfig':
         specifier: workspace:^
-        version: link:packages/tsconfig
+        version: link:internal-packages/tsconfig
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12
@@ -39,6 +39,14 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(yaml@2.9.1))
 
+  internal-packages/tsconfig: {}
+
+  internal-packages/tsdown-config:
+    devDependencies:
+      tsdown:
+        specifier: ^0.23.12
+        version: 0.23.13(typescript@6.0.3)
+
   packages/bundler-rspack:
     dependencies:
       '@doctron/core':
@@ -53,10 +61,10 @@ importers:
     devDependencies:
       '@doctron/tsconfig':
         specifier: workspace:^
-        version: link:../tsconfig
+        version: link:../../internal-packages/tsconfig
       '@doctron/tsdown-config':
         specifier: workspace:^
-        version: link:../tsdown-config
+        version: link:../../internal-packages/tsdown-config
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12
@@ -87,10 +95,10 @@ importers:
     devDependencies:
       '@doctron/tsconfig':
         specifier: workspace:^
-        version: link:../tsconfig
+        version: link:../../internal-packages/tsconfig
       '@doctron/tsdown-config':
         specifier: workspace:^
-        version: link:../tsdown-config
+        version: link:../../internal-packages/tsdown-config
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12
@@ -112,10 +120,10 @@ importers:
     devDependencies:
       '@doctron/tsconfig':
         specifier: workspace:^
-        version: link:../tsconfig
+        version: link:../../internal-packages/tsconfig
       '@doctron/tsdown-config':
         specifier: workspace:^
-        version: link:../tsdown-config
+        version: link:../../internal-packages/tsdown-config
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12
@@ -130,10 +138,10 @@ importers:
     devDependencies:
       '@doctron/tsconfig':
         specifier: workspace:^
-        version: link:../tsconfig
+        version: link:../../internal-packages/tsconfig
       '@doctron/tsdown-config':
         specifier: workspace:^
-        version: link:../tsdown-config
+        version: link:../../internal-packages/tsdown-config
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12
@@ -143,14 +151,6 @@ importers:
       typescript:
         specifier: ^6.0.3
         version: 6.0.3
-
-  packages/tsconfig: {}
-
-  packages/tsdown-config:
-    devDependencies:
-      tsdown:
-        specifier: ^0.23.12
-        version: 0.23.13(typescript@6.0.3)
 
 packages:
 
