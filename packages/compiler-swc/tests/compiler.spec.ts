@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { createLogger, normalizeConfig } from "@doctron/core";
 import { afterEach, describe, expect, it } from "vitest";
-import { runSwcBuild } from "./compiler";
+import { runSwcBuild } from "../src/compiler";
 
 const temporaryDirectories: string[] = [];
 

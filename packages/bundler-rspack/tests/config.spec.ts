@@ -1,6 +1,6 @@
 import { createLogger, normalizeConfig } from "@doctron/core";
 import { describe, expect, it } from "vitest";
-import { createRspackConfig } from "./config";
+import { createRspackConfig } from "../src/config";
 
 describe("createRspackConfig", () => {
   it("uses the normalized renderer entry, output, and server settings", () => {
